@@ -1,0 +1,61 @@
+package parametre.service;
+
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import parametre.dto.CreateParameterRequest;
+import parametre.dto.ParameterResponse;
+import parametre.dto.UpdateParameterRequest;
+import parametre.entity.AppParameter;
+import parametre.repository.AppParameterRepository;
+import shared.exception.ConflictException;
+import shared.exception.ResourceNotFoundException;
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class ParameterService {
+
+    static final String CACHE = "parameters";
+    private final AppParameterRepository repository;
+
+    public ParameterService(AppParameterRepository repository){
+        this.repository = repository;
+    }
+
+    public List<ParameterResponse> findALL(){
+        return repository.findAll().stream().map(ParameterResponse::from).toList();
+    }
+    @Cacheable(cacheNames = CACHE, key = "#key")
+    public ParameterResponse findByKey(String key) {
+        return repository.findById(key)
+                .map(ParameterResponse::from)
+                .orElseThrow(() -> new ResourceNotFoundException("Paramètre", key));
+    }
+
+    @Transactional
+    public ParameterResponse create(CreateParameterRequest request) {
+        if (repository.existsById(request.key())) {
+            throw new ConflictException("PARAMETER_ALREADY_EXISTS",
+                    "Le paramètre existe déjà : " + request.key());
+        }
+        AppParameter saved = repository.save(
+                new AppParameter(request.key(), request.value(), request.description()));
+        return ParameterResponse.from(saved);
+    }
+
+    // Pas de save() : l'entité est gérée dans la transaction, Hibernate détecte le changement
+    @Transactional
+    @CacheEvict(cacheNames = CACHE, key = "#key")
+    public ParameterResponse update(String key, UpdateParameterRequest request) {
+        AppParameter parameter = repository.findById(key)
+                .orElseThrow(() -> new ResourceNotFoundException("Paramètre", key));
+        parameter.update(request.value(), request.description());
+        repository.flush();
+        return ParameterResponse.from(parameter);
+    }
+
+
+}

@@ -1,0 +1,46 @@
+package parametre.controller;
+
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import parametre.dto.CreateParameterRequest;
+import parametre.dto.ParameterResponse;
+import parametre.dto.UpdateParameterRequest;
+import parametre.service.ParameterService;
+
+import java.net.URI;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/parameters")
+public class ParameterController {
+    private final ParameterService service;
+
+    public ParameterController(ParameterService service) {
+        this.service = service;
+    }
+    @GetMapping
+    public List<ParameterResponse> list() {
+        return service.findALL();
+    }
+
+    @GetMapping("/{key}")
+    public ParameterResponse get(@PathVariable String key) {
+        return service.findByKey(key);
+    }
+
+    @PostMapping
+    public ResponseEntity<ParameterResponse> create(@Valid @RequestBody CreateParameterRequest request) {
+        ParameterResponse created = service.create(request);
+        return ResponseEntity.created(URI.create("/api/v1/parameters/" + created.key())).body(created);
+    }
+
+    @PutMapping("/{key}")
+    public ParameterResponse update(@PathVariable String key,
+                                    @Valid @RequestBody UpdateParameterRequest request) {
+        return service.update(key, request);
+    }
+}
+
+
+
