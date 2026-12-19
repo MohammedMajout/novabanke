@@ -1,17 +1,17 @@
-package parametre.service;
+package com.novabank.novabank.parametre.service;
 
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import parametre.dto.CreateParameterRequest;
-import parametre.dto.ParameterResponse;
-import parametre.dto.UpdateParameterRequest;
-import parametre.entity.AppParameter;
-import parametre.repository.AppParameterRepository;
-import shared.exception.ConflictException;
-import shared.exception.ResourceNotFoundException;
+import com.novabank.novabank.parametre.dto.CreateParameterRequest;
+import com.novabank.novabank.parametre.dto.ParameterResponse;
+import com.novabank.novabank.parametre.dto.UpdateParameterRequest;
+import com.novabank.novabank.parametre.entity.AppParameter;
+import com.novabank.novabank.parametre.repository.AppParameterRepository;
+import com.novabank.novabank.shared.exception.ConflictException;
+import com.novabank.novabank.shared.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
