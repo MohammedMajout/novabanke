@@ -1,0 +1,7 @@
+{
+  "buildCommand": "node scripts/write-api-url.mjs && npm run build",
+  "outputDirectory": "dist/novabank-web/browser",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

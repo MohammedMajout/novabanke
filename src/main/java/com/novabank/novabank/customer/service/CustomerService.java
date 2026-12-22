@@ -6,6 +6,7 @@ import com.novabank.novabank.customer.dto.UpdateCustomerRequest;
 import com.novabank.novabank.customer.entity.Customer;
 import com.novabank.novabank.customer.entity.KycStatus;
 import com.novabank.novabank.customer.repository.CustomerRepository;
+import com.novabank.novabank.shared.audit.Audited;
 import com.novabank.novabank.shared.dto.PageResponse;
 import com.novabank.novabank.shared.event.CustomerRegistered;
 import com.novabank.novabank.shared.event.KycApproved;
@@ -36,6 +37,7 @@ public class CustomerService {
     }
 
     @Transactional
+    @Audited(action = "CUSTOMER_PROFILE_CREATE", target = "'user:' + #userId")
     public CustomerResponse createProfile(Long userId, CreateCustomerRequest request) {
         if (customers.existsByUserId(userId)) {
             throw new ConflictException("CUSTOMER_ALREADY_EXISTS", "Un profil client existe déjà pour cet utilisateur");
@@ -63,6 +65,8 @@ public class CustomerService {
     }
 
     @Transactional
+    @Audited(action = "CUSTOMER_PROFILE_UPDATE", target = "'user:' + #userId")
+
     public CustomerResponse updateMyProfile(Long userId, UpdateCustomerRequest request) {
         Customer customer = customers.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Profil client", "utilisateur " + userId));
@@ -83,6 +87,7 @@ public class CustomerService {
     }
 
     @Transactional
+    @Audited(action = "KYC_APPROVE", target = "'customer:' + #id")
     public CustomerResponse approveKyc(Long id, String reviewer) {
         Customer customer = getOrThrow(id);
         customer.approve(reviewer);
@@ -91,6 +96,7 @@ public class CustomerService {
     }
 
     @Transactional
+    @Audited(action = "KYC_REJECT", target = "'customer:' + #id", details = "'reason=' + #reason")
     public CustomerResponse rejectKyc(Long id, String reviewer, String reason) {
         Customer customer = getOrThrow(id);
         customer.reject(reviewer, reason);

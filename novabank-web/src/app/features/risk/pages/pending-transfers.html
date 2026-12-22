@@ -1,0 +1,46 @@
+<nb-page-header
+  eyebrow="Risque"
+  title="Revue des virements"
+  subtitle="L’approbation et le refus sont réservés à l’analyste. Les autres rôles consultent."
+/>
+
+<form class="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>État</mat-label>
+    <mat-select [formControl]="filter">
+      <mat-option value="">Tous</mat-option>
+      <mat-option value="PENDING_REVIEW">En revue</mat-option>
+      <mat-option value="COMPLETED">Exécuté</mat-option>
+      <mat-option value="REJECTED">Rejeté</mat-option>
+    </mat-select>
+  </mat-form-field>
+</form>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<nb-data-table
+  [columns]="columns"
+  [rows]="rows()"
+  [loading]="loading()"
+  [page]="page()"
+  [size]="size()"
+  [total]="total()"
+  [clickable]="true"
+  emptyTitle="Aucun virement"
+  (pageChange)="changePage($event)"
+  (rowClick)="choose($event)"
+/>
+
+@if (selected(); as transfer) {
+  <div style="margin-top: 16px">
+    <nb-transfer-detail [transfer]="transfer" audience="staff" />
+    @if (canReview && transfer.status === 'PENDING_REVIEW') {
+      <div class="actions">
+        <button mat-flat-button color="primary" type="button" (click)="approve()">Approuver</button>
+        <button mat-stroked-button color="warn" type="button" (click)="reject()">Refuser</button>
+      </div>
+    }
+  </div>
+}

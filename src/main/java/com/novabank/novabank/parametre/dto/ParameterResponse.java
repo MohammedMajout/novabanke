@@ -1,6 +1,6 @@
-package parametre.dto;
+package com.novabank.novabank.parametre.dto;
 
-import parametre.entity.AppParameter;
+import com.novabank.novabank.parametre.entity.AppParameter;
 
 import java.time.LocalDateTime;
 

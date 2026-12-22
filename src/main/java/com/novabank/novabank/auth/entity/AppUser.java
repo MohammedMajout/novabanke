@@ -1,8 +1,9 @@
-package auth.entity;
+package com.novabank.novabank.auth.entity;
 
 import jakarta.persistence.*;
-import shared.entity.AuditableEntity;
+import com.novabank.novabank.shared.entity.AuditableEntity;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -28,6 +29,13 @@ public class AppUser extends AuditableEntity {
 
     @Column(name = "CUSTOMER_ID")
     private Long customerId;
+
+    @Column(name = "FAILED_ATTEMPTS", nullable = false)
+    private int failedAttempts = 0;
+
+    @Column(name = "LOCKED_UNTIL")
+    private LocalDateTime lockedUntil;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "APP_USER_ROLE",
@@ -47,7 +55,9 @@ public class AppUser extends AuditableEntity {
     public void addRole(Role role) {
         this.roles.add(role);
     }
-
+    public void linkCustomer(Long customerId) {
+        this.customerId = customerId;
+    }
     public Long getId() {
         return id;
     }
@@ -74,5 +84,49 @@ public class AppUser extends AuditableEntity {
 
     public Set<Role> getRoles() {
         return roles;
+    }
+
+    // ----- Verrouillage après échecs de connexion -----
+
+    public void registerFailedLogin(LocalDateTime now, int maxAttempts, long lockMinutes) {
+        // Un ancien verrou expiré : on repart de zéro
+        if (lockedUntil != null && !lockedUntil.isAfter(now)) {
+            failedAttempts = 0;
+            lockedUntil = null;
+        }
+        failedAttempts++;
+        if (failedAttempts >= maxAttempts) {
+            lockedUntil = now.plusMinutes(lockMinutes);
+        }
+    }
+
+    public void registerSuccessfulLogin() {
+        failedAttempts = 0;
+        lockedUntil = null;
+    }
+
+    /** Déverrouillage manuel par un administrateur. Ne réactive pas un compte désactivé. */
+    public void unlock() {
+        if (status == UserStatus.LOCKED) {
+            status = UserStatus.ACTIVE;
+        }
+        failedAttempts = 0;
+        lockedUntil = null;
+    }
+
+    public boolean isTemporarilyLocked(LocalDateTime now) {
+        return lockedUntil != null && lockedUntil.isAfter(now);
+    }
+
+    public boolean canAuthenticate(LocalDateTime now) {
+        return status == UserStatus.ACTIVE && !isTemporarilyLocked(now);
+    }
+
+    public int getFailedAttempts() {
+        return failedAttempts;
+    }
+
+    public LocalDateTime getLockedUntil() {
+        return lockedUntil;
     }
 }

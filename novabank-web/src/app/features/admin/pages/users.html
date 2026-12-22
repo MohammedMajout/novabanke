@@ -1,0 +1,49 @@
+<nb-page-header eyebrow="Administration" title="Utilisateurs" subtitle="Le déverrouillage remet à zéro les échecs de connexion.">
+  <button mat-flat-button color="primary" type="button" (click)="creating.set(!creating())">Nouvel utilisateur</button>
+</nb-page-header>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+@if (creating()) {
+  <form class="panel form-grid" [formGroup]="form" (ngSubmit)="create()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Nom d’utilisateur</mat-label>
+      <input matInput formControlName="username" />
+      @if (invalid('username'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>E-mail</mat-label>
+      <input matInput formControlName="email" />
+      @if (invalid('email'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Mot de passe</mat-label>
+      <input matInput type="password" formControlName="password" />
+      @if (invalid('password'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Rôle</mat-label>
+      <mat-select formControlName="role">
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ roleLabel[role] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <div class="span-2 actions">
+      <button mat-flat-button color="primary" type="submit">Créer</button>
+    </div>
+  </form>
+}
+
+<nb-data-table
+  [columns]="columns"
+  [rows]="users()"
+  [loading]="loading()"
+  [paged]="false"
+  [clickable]="true"
+  emptyTitle="Aucun utilisateur"
+  (rowClick)="unlock($event)"
+/>
+<p class="note">Cliquez une ligne pour déverrouiller le compte, après confirmation.</p>

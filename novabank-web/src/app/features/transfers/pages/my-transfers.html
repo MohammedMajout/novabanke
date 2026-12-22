@@ -1,0 +1,23 @@
+<nb-page-header eyebrow="Virements" title="Mes virements" subtitle="Un virement en cours de traitement n’est pas encore exécuté.">
+  <a mat-flat-button color="primary" routerLink="/app/transfers/new">Nouveau virement</a>
+</nb-page-header>
+
+<nb-data-table
+  [columns]="columns"
+  [rows]="rows()"
+  [loading]="loading()"
+  [page]="page()"
+  [size]="size()"
+  [total]="total()"
+  [clickable]="true"
+  emptyTitle="Aucun virement"
+  emptyMessage="Vos virements apparaîtront ici."
+  (pageChange)="changePage($event)"
+  (rowClick)="choose($event)"
+/>
+
+@if (selected(); as transfer) {
+  <div style="margin-top: 16px">
+    <nb-transfer-detail [transfer]="transfer" audience="client" />
+  </div>
+}

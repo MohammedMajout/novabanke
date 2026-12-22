@@ -1,9 +1,6 @@
 package com.novabank.novabank.auth.controller;
 
-import com.novabank.novabank.auth.Dto.LoginRequest;
-import com.novabank.novabank.auth.Dto.RegisterRequest;
-import com.novabank.novabank.auth.Dto.TokenResponse;
-import com.novabank.novabank.auth.Dto.UserResponse;
+import com.novabank.novabank.auth.Dto.*;
 import com.novabank.novabank.auth.service.AuthService;
 import com.novabank.novabank.auth.service.UserService;
 import jakarta.validation.Valid;
@@ -24,15 +21,33 @@ public class AuthController {
         this.userService = userService;
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
-        UserResponse created = userService.register(request);
-        return ResponseEntity.created(URI.create("/api/v1/users/" + created.id())).body(created);
+    @PostMapping("/refresh")
+    public TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        return authService.refresh(request.refreshToken());
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequest request) {
+        authService.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll(@AuthenticationPrincipal Jwt jwt) {
+        Number userId = jwt.getClaim("uid");
+        authService.logoutAll(userId.longValue());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
+        UserResponse created = userService.register(request);
+        return ResponseEntity.created(URI.create("/api/v1/users/" + created.id())).body(created);
     }
 
     @GetMapping("/me")

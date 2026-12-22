@@ -1,0 +1,35 @@
+<a mat-button routerLink="/app/accounts">Retour aux comptes</a>
+
+@if (loading()) {
+  <div class="loading-block"><mat-spinner diameter="36" /></div>
+} @else if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+} @else if (account(); as current) {
+  <nb-page-header
+    [eyebrow]="typeLabel[current.type]"
+    [title]="current.accountNumber"
+    [subtitle]="'Ouvert le ' + formatWhen(current.createdAt)"
+  >
+    <nb-status-chip [label]="statusLabel[current.status]" [tone]="tone(current.status)" />
+  </nb-page-header>
+
+  <section class="facts">
+    <div class="fact"><span>Solde</span><nb-money [value]="current.balance" [currency]="current.currency" /></div>
+    <div class="fact">
+      <span>Disponible</span>{{ current.availableBalance | number: '1.2-2' }} {{ current.currency }}
+    </div>
+    @if (current.overdraftLimit !== null) {
+      <div class="fact"><span>Découvert</span>{{ current.overdraftLimit | number: '1.2-2' }} {{ current.currency }}</div>
+    }
+    @if (current.interestRate !== null) {
+      <div class="fact"><span>Taux</span>{{ formatRate(current.interestRate) }}</div>
+    }
+  </section>
+
+  <h2>Mouvements</h2>
+  <nb-movements-table [accountId]="current.id" />
+
+  <section class="panel" style="margin-top: 22px">
+    <nb-statement-panel [accountId]="current.id" />
+  </section>
+}

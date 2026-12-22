@@ -1,13 +1,13 @@
-package parametre.controller;
+package com.novabank.novabank.parametre.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import parametre.dto.CreateParameterRequest;
-import parametre.dto.ParameterResponse;
-import parametre.dto.UpdateParameterRequest;
-import parametre.service.ParameterService;
+import com.novabank.novabank.parametre.dto.CreateParameterRequest;
+import com.novabank.novabank.parametre.dto.ParameterResponse;
+import com.novabank.novabank.parametre.dto.UpdateParameterRequest;
+import com.novabank.novabank.parametre.service.ParameterService;
 
 import java.net.URI;
 import java.util.List;

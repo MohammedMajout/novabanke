@@ -9,6 +9,7 @@ import com.novabank.novabank.account.entity.MovementType;
 import com.novabank.novabank.account.repository.AccountMovementRepository;
 import com.novabank.novabank.account.repository.AccountRepository;
 import com.novabank.novabank.shared.api.KycGateway;
+import com.novabank.novabank.shared.audit.Audited;
 import com.novabank.novabank.shared.dto.PageResponse;
 import com.novabank.novabank.shared.exception.BusinessRuleException;
 import com.novabank.novabank.shared.exception.ResourceNotFoundException;
@@ -44,6 +45,7 @@ public class AccountService {
     // ----- Ouverture -----
 
     @Transactional
+    @Audited(action = "ACCOUNT_OPEN", target = "'customer:' + #customerId", details = "'type=' + #type")
     public AccountResponse openAccount(Long customerId, AccountType type) {
         if (!kycGateway.isApproved(customerId)) {
             throw new BusinessRuleException("KYC_NOT_APPROVED", "Le dossier KYC du client n'est pas approuvé");
@@ -55,6 +57,7 @@ public class AccountService {
 
     /** Appelé après le commit de l'approbation KYC : nouvelle transaction indépendante. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Audited(action = "ACCOUNT_OPEN_AUTO", target = "'customer:' + #customerId")
     public void openFirstAccount(Long customerId) {
         if (accounts.existsByCustomerId(customerId)) {
             return;
@@ -84,6 +87,7 @@ public class AccountService {
     // ----- Opérations de guichet -----
 
     @Transactional
+    @Audited(action = "ACCOUNT_DEPOSIT", target = "'account:' + #accountId", details = "'amount=' + #amount")
     public AccountResponse deposit(Long accountId, BigDecimal amount, String label) {
         Account account = getForUpdate(accountId);
         account.credit(amount);
@@ -93,6 +97,7 @@ public class AccountService {
     }
 
     @Transactional
+    @Audited(action = "ACCOUNT_WITHDRAW", target = "'account:' + #accountId", details = "'amount=' + #amount")
     public AccountResponse withdraw(Long accountId, BigDecimal amount, String label) {
         Account account = getForUpdate(accountId);
         account.debit(amount);
@@ -104,6 +109,7 @@ public class AccountService {
     // ----- Statut du compte -----
 
     @Transactional
+    @Audited(action = "ACCOUNT_BLOCK", target = "'account:' + #accountId")
     public AccountResponse block(Long accountId) {
         Account account = getForUpdate(accountId);
         account.block();
@@ -111,6 +117,7 @@ public class AccountService {
     }
 
     @Transactional
+    @Audited(action = "ACCOUNT_UNBLOCK", target = "'account:' + #accountId")
     public AccountResponse unblock(Long accountId) {
         Account account = getForUpdate(accountId);
         account.unblock();
@@ -118,6 +125,8 @@ public class AccountService {
     }
 
     @Transactional
+    @Audited(action = "ACCOUNT_CLOSE", target = "'account:' + #accountId")
+
     public AccountResponse close(Long accountId) {
         Account account = getForUpdate(accountId);
         account.close();

@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -35,7 +36,7 @@ public class AppUserDetailsService implements UserDetailsService {
                 .password(user.getPasswordHash())
                 .authorities(authorities)
                 .disabled(user.getStatus() == UserStatus.DISABLED)
-                .accountLocked(user.getStatus() == UserStatus.LOCKED)
+                .accountLocked(user.getStatus() == UserStatus.LOCKED || user.isTemporarilyLocked(LocalDateTime.now()))
                 .build();
     }
 }

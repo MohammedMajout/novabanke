@@ -1,0 +1,53 @@
+<nb-page-header eyebrow="Administration" title="Paramètres métier" subtitle="Plafonds, seuils et autres valeurs lues par le serveur.">
+  <button mat-flat-button color="primary" type="button" (click)="creating.set(!creating())">Nouveau paramètre</button>
+</nb-page-header>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+@if (creating()) {
+  <form class="panel stack" [formGroup]="createForm" (ngSubmit)="create()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Clé</mat-label>
+      <input matInput formControlName="key" />
+      @if (invalidCreate('key'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Valeur</mat-label>
+      <input matInput formControlName="value" />
+      @if (invalidCreate('value'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit">Créer</button>
+  </form>
+}
+
+<nb-data-table
+  [columns]="columns"
+  [rows]="rows()"
+  [loading]="loading()"
+  [paged]="false"
+  [clickable]="true"
+  emptyTitle="Aucun paramètre"
+  (rowClick)="choose($event)"
+/>
+
+@if (selected(); as current) {
+  <form class="panel stack" style="margin-top: 16px" [formGroup]="editForm" (ngSubmit)="save()">
+    <h2>{{ current.key }}</h2>
+    <p class="note">Dernière modification par {{ current.updatedBy || '—' }}</p>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Valeur</mat-label>
+      <input matInput formControlName="value" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit">Enregistrer</button>
+  </form>
+}

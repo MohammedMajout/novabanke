@@ -1,0 +1,34 @@
+<nb-page-header eyebrow="Comptes" title="Mes comptes" subtitle="Le numéro complet est sur la fiche du compte.">
+  @if (customer()?.kycStatus === 'APPROVED') {
+    <button mat-flat-button color="primary" type="button" (click)="open()">Ouvrir un compte</button>
+  }
+</nb-page-header>
+
+@if (customer()?.kycStatus === 'PENDING') {
+  <p class="note">Votre dossier est en attente de validation. Le premier compte sera ouvert ensuite.</p>
+}
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+@if (loading()) {
+  <div class="loading-block"><mat-spinner diameter="36" /></div>
+} @else if (accounts().length === 0) {
+  <nb-empty-state icon="account_balance" title="Aucun compte" message="Ils apparaîtront ici dès leur ouverture." />
+} @else {
+  <section class="grid-cards">
+    @for (account of accounts(); track account.id) {
+      <a class="card account-card" [routerLink]="['/app/accounts', account.id]">
+        <header>
+          <span class="kind">{{ typeLabel[account.type] }}</span>
+          <nb-status-chip [label]="statusLabel[account.status]" [tone]="tone(account.status)" />
+        </header>
+        <nb-money [value]="account.balance" [currency]="account.currency" />
+        <span class="meta">Disponible {{ account.availableBalance | number: '1.2-2' }} {{ account.currency }}</span>
+        <div class="card-face" [class.savings]="account.type === 'SAVINGS'">
+          <small>NovaBank</small>
+          <strong>{{ maskAccount(account.accountNumber) }}</strong>
+        </div>
+      </a>
+    }
+  </section>
+}

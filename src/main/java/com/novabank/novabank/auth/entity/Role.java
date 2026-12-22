@@ -1,4 +1,4 @@
-package auth.entity;
+package com.novabank.novabank.auth.entity;
 
 import jakarta.persistence.*;
 

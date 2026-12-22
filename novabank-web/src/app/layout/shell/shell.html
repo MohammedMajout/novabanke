@@ -1,0 +1,78 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav class="nav-drawer" mode="over" [opened]="compact() && opened()">
+    <a class="brand" routerLink="/" (click)="navigate()">
+      <span class="mark" aria-hidden="true">N</span>
+      <span>
+        <strong>NovaBank</strong>
+        <small>Banque en ligne</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      @for (item of items(); track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          (click)="navigate()"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <header class="topbar">
+      <button mat-icon-button type="button" class="menu-btn" aria-label="Ouvrir le menu" (click)="toggle()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <a class="brand" routerLink="/">
+        <span class="mark" aria-hidden="true">N</span>
+        <span>
+          <strong>NovaBank</strong>
+          <small>Banque en ligne</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Navigation principale">
+        @for (item of items(); track item.path) {
+          <a
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+      <div class="topbar-spacer"></div>
+      <button mat-button type="button" class="user-btn" [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+        <span>{{ auth.session()?.username }}</span>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="menu-meta" disabled>{{ roleLine() }}</div>
+        <button mat-menu-item type="button" (click)="logoutAll()">
+          <mat-icon>devices</mat-icon>
+          <span>Déconnecter tous les appareils</span>
+        </button>
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      </mat-menu>
+    </header>
+
+    @if (auth.needsProfile()) {
+      <p class="profile-banner" role="status">
+        Complétez votre profil pour accéder aux comptes et aux virements.
+      </p>
+    }
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

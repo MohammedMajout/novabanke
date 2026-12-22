@@ -1,7 +1,7 @@
-package auth.repository;
+package com.novabank.novabank.auth.repository;
 
-import auth.entity.Role;
-import auth.entity.RoleName;
+import com.novabank.novabank.auth.entity.Role;
+import com.novabank.novabank.auth.entity.RoleName;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

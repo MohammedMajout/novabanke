@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +22,5 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     @Query("select a from Account a where a.id = :id")
     Optional<Account> findByIdForUpdate(@Param("id") Long id);
 
-    @Query(value = "SELECT SEQ_ACCOUNT_NUMBER.NEXTVAL FROM DUAL", nativeQuery = true)
-    BigDecimal nextAccountNumberSequence();
+    Optional<Account> findByAccountNumber(String accountNumber);
 }

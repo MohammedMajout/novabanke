@@ -1,4 +1,4 @@
-package shared.exception;
+package com.novabank.novabank.shared.exception;
 
 import org.springframework.http.HttpStatus;
 

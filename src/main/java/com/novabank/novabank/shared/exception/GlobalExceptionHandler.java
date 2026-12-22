@@ -1,6 +1,10 @@
-package shared.exception;
+package com.novabank.novabank.shared.exception;
 
+import com.novabank.novabank.shared.audit.AuditContext;
+import com.novabank.novabank.shared.audit.AuditEvent;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -13,13 +17,17 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.logging.Logger;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-    private static final Logger log = (Logger) LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger log =  LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private final ApplicationEventPublisher eventPublisher;
 
+    public GlobalExceptionHandler(ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
+    }
     @ExceptionHandler(ApiException.class)
     public ProblemDetail handleApiException(ApiException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
@@ -51,6 +59,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex) {
+        log.error("Erreur interne non gérée", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Une erreur interne est survenue.");
         problem.setProperty("code", "INTERNAL_ERROR");
@@ -58,6 +67,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+        eventPublisher.publishEvent(new AuditEvent("ACCESS_DENIED", AuditContext.currentActor(),
+                AuditContext.currentRequestLine(), null, false, "AccessDeniedException",
+                "Accès refusé : droits insuffisants", AuditContext.currentIp(), LocalDateTime.now()));
+
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
                 "Accès refusé : droits insuffisants");
         problem.setTitle("Forbidden");

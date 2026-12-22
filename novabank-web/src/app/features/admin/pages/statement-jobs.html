@@ -1,0 +1,40 @@
+<nb-page-header
+  eyebrow="Administration"
+  title="Génération des relevés"
+  subtitle="Le traitement continue en arrière-plan. Cette page interroge l’avancement toutes les 2 secondes."
+/>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<form class="panel stack" [formGroup]="form" (ngSubmit)="launch()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Période</mat-label>
+    <input matInput type="month" formControlName="period" />
+    @if (invalid(); as message) { <mat-error>{{ message }}</mat-error> }
+  </mat-form-field>
+  <button mat-flat-button color="primary" type="submit" [disabled]="launching()">Lancer le mois</button>
+</form>
+
+@if (job(); as current) {
+  <article class="panel" style="margin-top: 16px">
+    <header class="split">
+      <div>
+        <p class="eyebrow">Exécution {{ current.executionId }}</p>
+        <h2>{{ current.period || 'Période' }}</h2>
+      </div>
+      <nb-status-chip [label]="current.status" [tone]="tone()" />
+    </header>
+    <p class="meta">Début {{ formatWhen(current.startTime) }} · fin {{ formatWhen(current.endTime) }} · {{ current.exitCode || '—' }}</p>
+    @for (step of current.steps; track step.name) {
+      <div class="facts">
+        <div class="fact"><span>{{ step.name }}</span>{{ step.status }}</div>
+        <div class="fact"><span>Lus</span>{{ step.read }}</div>
+        <div class="fact"><span>Écrits</span>{{ step.written }}</div>
+        <div class="fact"><span>Filtrés</span>{{ step.filtered }}</div>
+        <div class="fact"><span>Ignorés</span>{{ step.skipped }}</div>
+      </div>
+    }
+  </article>
+}

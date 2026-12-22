@@ -1,4 +1,4 @@
-package parametre.dto;
+package com.novabank.novabank.parametre.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

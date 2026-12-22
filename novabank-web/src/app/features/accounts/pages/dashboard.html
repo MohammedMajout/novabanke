@@ -1,0 +1,110 @@
+<nb-page-header
+  eyebrow="Espace client"
+  [title]="customer() ? 'Bonjour ' + customer()!.firstName : 'Tableau de bord'"
+  subtitle="Les soldes affichés viennent du serveur."
+>
+  <a mat-flat-button color="primary" routerLink="/app/transfers/new">Nouveau virement</a>
+</nb-page-header>
+
+@if (loading()) {
+  <div class="loading-block"><mat-spinner diameter="36" /></div>
+} @else if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+} @else {
+  @if (customer(); as current) {
+    <p class="note">
+      KYC <nb-status-chip [label]="kycLabel[current.kycStatus]" [tone]="kycTone()" />
+    </p>
+  }
+
+  <div class="dash">
+    <section class="dash-col">
+      <div class="dash-head">
+        <h2>Comptes</h2>
+        <a routerLink="/app/accounts">Tout voir</a>
+      </div>
+      @if (accounts().length === 0) {
+        <nb-empty-state
+          icon="account_balance"
+          title="Aucun compte"
+          message="Un compte courant est ouvert lorsque votre dossier KYC est validé."
+        />
+      } @else {
+        @for (account of accounts(); track account.id) {
+          <a class="card account-card" [routerLink]="['/app/accounts', account.id]">
+            <header>
+              <span class="kind">{{ typeLabel[account.type] }}</span>
+              <nb-status-chip
+                [label]="account.status === 'ACTIVE' ? 'Actif' : account.status === 'BLOCKED' ? 'Bloqué' : 'Clôturé'"
+                [tone]="account.status === 'ACTIVE' ? 'ok' : account.status === 'BLOCKED' ? 'wait' : 'neutral'"
+              />
+            </header>
+            <nb-money [value]="account.balance" [currency]="account.currency" />
+            <div class="card-face" [class.savings]="account.type === 'SAVINGS'">
+              <small>NovaBank</small>
+              <strong>{{ maskAccount(account.accountNumber) }}</strong>
+            </div>
+          </a>
+        }
+      }
+    </section>
+
+    <section class="dash-col">
+      <div class="dash-head">
+        <h2>Actions</h2>
+        <a routerLink="/app/transfers">Tous les virements</a>
+      </div>
+      <div class="action-grid">
+        <a class="action-tile" routerLink="/app/transfers/new">
+          <strong>Virement</strong>
+          <mat-icon>north_east</mat-icon>
+        </a>
+        <a class="action-tile" routerLink="/app/accounts">
+          <strong>Comptes</strong>
+          <mat-icon>account_balance_wallet</mat-icon>
+        </a>
+        <a class="action-tile" routerLink="/app/transfers">
+          <strong>Historique</strong>
+          <mat-icon>receipt_long</mat-icon>
+        </a>
+        <a class="action-tile" routerLink="/app/profile">
+          <strong>Profil</strong>
+          <mat-icon>person</mat-icon>
+        </a>
+      </div>
+      <article class="promo">
+        <h2>Protégez vos virements</h2>
+        <p>Un virement dont le montant dépasse le seuil de revue reste en attente avant d’être exécuté. Le destinataire se saisit par numéro de compte.</p>
+      </article>
+    </section>
+
+    <section class="dash-col dash-history">
+      <div class="panel">
+        <div class="dash-head">
+          <h2>Historique</h2>
+          <a routerLink="/app/accounts">Comptes</a>
+        </div>
+        @if (recent().length === 0) {
+          <p class="note">Aucun mouvement pour le moment.</p>
+        } @else {
+          <div class="history-list">
+            @for (movement of recent(); track movement.id) {
+              <article class="history-item">
+                <span class="history-icon" [class.in]="movement.type === 'CREDIT'">
+                  <mat-icon>{{ movement.type === 'CREDIT' ? 'south_west' : 'north_east' }}</mat-icon>
+                </span>
+                <div class="history-copy">
+                  <strong>{{ movement.label || movementLabel[movement.type] }}</strong>
+                  <small>{{ movementLabel[movement.type] }} · {{ maskAccount(movement.accountNumber) }} · {{ formatWhen(movement.createdAt) }}</small>
+                </div>
+                <b class="history-amount" [class.in]="movement.type === 'CREDIT'">
+                  {{ movement.type === 'CREDIT' ? '+' : '−' }}{{ formatMoney(movement.amount) }}
+                </b>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

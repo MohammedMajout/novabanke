@@ -1,0 +1,58 @@
+<nb-page-header eyebrow="Audit" title="Journal" subtitle="Recherche filtrée. Le journal n’est pas modifié depuis cet écran." />
+
+<form class="filters" [formGroup]="form" (ngSubmit)="search()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Acteur</mat-label>
+    <input matInput formControlName="actor" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Action</mat-label>
+    <input matInput formControlName="action" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Résultat</mat-label>
+    <mat-select formControlName="outcome">
+      <mat-option value="">Tous</mat-option>
+      <mat-option value="SUCCESS">Succès</mat-option>
+      <mat-option value="FAILURE">Échec</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Du</mat-label>
+    <input matInput type="date" formControlName="from" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Au</mat-label>
+    <input matInput type="date" formControlName="to" />
+  </mat-form-field>
+  <button mat-flat-button color="primary" type="submit">Rechercher</button>
+</form>
+
+<nb-data-table
+  [columns]="columns"
+  [rows]="rows()"
+  [loading]="loading()"
+  [page]="page()"
+  [size]="size()"
+  [total]="total()"
+  [clickable]="true"
+  emptyTitle="Aucune trace"
+  (pageChange)="changePage($event)"
+  (rowClick)="choose($event)"
+/>
+
+@if (selected(); as log) {
+  <article class="panel" style="margin-top: 16px">
+    <p class="eyebrow">{{ log.action }}</p>
+    <h2>{{ formatWhen(log.occurredAt) }}</h2>
+    <div class="facts">
+      <div class="fact"><span>Acteur</span>{{ log.actor || '—' }}</div>
+      <div class="fact"><span>Cible</span>{{ log.target || '—' }}</div>
+      <div class="fact"><span>IP</span>{{ log.ipAddress || '—' }}</div>
+      <div class="fact"><span>Détails</span>{{ log.details || '—' }}</div>
+    </div>
+    @if (log.errorMessage) {
+      <p class="alert" role="status">{{ log.errorType }} — {{ log.errorMessage }}</p>
+    }
+  </article>
+}

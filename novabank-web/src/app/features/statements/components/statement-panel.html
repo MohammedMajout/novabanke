@@ -1,0 +1,31 @@
+<h2>Relevés</h2>
+@if (loading()) {
+  <div class="loading-block"><mat-spinner diameter="32" /></div>
+} @else if (statements().length === 0) {
+  <nb-empty-state icon="receipt_long" title="Pas encore de relevé" message="Les relevés sont produits chaque mois." />
+} @else {
+  <div class="actions">
+    @for (statement of statements(); track statement.id) {
+      <button mat-stroked-button type="button" (click)="open(statement)">
+        {{ formatPeriod(statement.year, statement.month) }}
+      </button>
+    }
+  </div>
+  @if (selected(); as statement) {
+    <div class="facts">
+      <div class="fact"><span>Ouverture</span>{{ formatMoney(statement.openingBalance, statement.currency) }}</div>
+      <div class="fact"><span>Clôture</span>{{ formatMoney(statement.closingBalance, statement.currency) }}</div>
+      <div class="fact"><span>Crédits</span>{{ formatMoney(statement.totalCredits, statement.currency) }}</div>
+      <div class="fact"><span>Débits</span>{{ formatMoney(statement.totalDebits, statement.currency) }}</div>
+    </div>
+    <div class="meter" aria-hidden="true">
+      <i class="credit" [style.width.%]="share(statement.totalCredits, statement.totalDebits)"></i>
+      <i class="debit" [style.width.%]="share(statement.totalDebits, statement.totalCredits)"></i>
+    </div>
+    <p class="legend">
+      <b>{{ statement.creditCount }} crédits</b>
+      <b>{{ statement.debitCount }} débits</b>
+      <span>généré le {{ formatWhen(statement.generatedAt) }}</span>
+    </p>
+  }
+}

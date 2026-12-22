@@ -1,0 +1,62 @@
+<a mat-button routerLink="/staff/customers">Retour aux clients</a>
+
+@if (loading()) {
+  <div class="loading-block"><mat-spinner diameter="36" /></div>
+} @else if (error() && !customer()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+} @else if (customer(); as current) {
+  <nb-page-header eyebrow="Fiche client" [title]="current.firstName + ' ' + current.lastName">
+    <nb-status-chip [label]="kycLabel[current.kycStatus]" [tone]="tone()" />
+  </nb-page-header>
+
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+
+  <section class="facts">
+    <div class="fact"><span>Naissance</span>{{ formatDay(current.birthDate) }}</div>
+    <div class="fact"><span>Pièce</span>{{ current.nationalId }}</div>
+    <div class="fact"><span>Téléphone</span>{{ current.phone }}</div>
+    <div class="fact"><span>Adresse</span>{{ current.address.addressLine }}, {{ current.address.city }}</div>
+  </section>
+
+  @if (current.kycRejectionReason) {
+    <p class="alert" role="status">Dernier refus : {{ current.kycRejectionReason }}</p>
+  }
+
+  @if (canReview && current.kycStatus === 'PENDING') {
+    <div class="actions">
+      <button mat-flat-button color="primary" type="button" (click)="approve()">Approuver le KYC</button>
+      <button mat-stroked-button color="warn" type="button" (click)="reject()">Refuser</button>
+    </div>
+  }
+
+  <h2 style="margin: 28px 0 12px">Comptes</h2>
+  @if (accounts().length === 0) {
+    <p class="note">Aucun compte pour ce client.</p>
+  } @else {
+    <section class="grid-cards">
+      @for (account of accounts(); track account.id) {
+        @if (canReview) {
+          <a class="card account-card" [routerLink]="['/staff/accounts', account.id]">
+            <span class="kind">{{ typeLabel[account.type] }}</span>
+            <nb-money [value]="account.balance" [currency]="account.currency" />
+            <div class="card-face" [class.savings]="account.type === 'SAVINGS'">
+              <small>NovaBank</small>
+              <strong>{{ account.accountNumber }}</strong>
+            </div>
+          </a>
+        } @else {
+          <article class="card account-card">
+            <span class="kind">{{ typeLabel[account.type] }}</span>
+            <nb-money [value]="account.balance" [currency]="account.currency" />
+            <div class="card-face" [class.savings]="account.type === 'SAVINGS'">
+              <small>NovaBank</small>
+              <strong>{{ account.accountNumber }}</strong>
+            </div>
+          </article>
+        }
+      }
+    </section>
+  }
+}

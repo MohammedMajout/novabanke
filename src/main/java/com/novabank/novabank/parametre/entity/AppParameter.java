@@ -1,11 +1,11 @@
-package parametre.entity;
+package com.novabank.novabank.parametre.entity;
 
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import org.hibernate.annotations.Audited;
-import shared.entity.AuditableEntity;
+import com.novabank.novabank.shared.entity.AuditableEntity;
 @Entity
 @Audited.Table(name = "APP_PARAMETER")
 public class AppParameter extends AuditableEntity {

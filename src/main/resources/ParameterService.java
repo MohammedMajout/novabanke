@@ -56,6 +56,4 @@ public class ParameterService {
         repository.flush();
         return ParameterResponse.from(parameter);
     }
-
-
 }

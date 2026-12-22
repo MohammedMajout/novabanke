@@ -1,0 +1,46 @@
+<nb-page-header
+  eyebrow="Virements"
+  title="Nouveau virement"
+  subtitle="En cas d’interruption réseau, réessayez : la même opération ne sera pas comptée deux fois."
+>
+  <a mat-button routerLink="/app/transfers">Historique</a>
+</nb-page-header>
+
+@if (accounts().length === 0) {
+  <p class="note">Aucun compte actif n’est disponible pour un virement.</p>
+} @else {
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+  <form class="panel stack" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Compte source</mat-label>
+      <mat-select formControlName="fromAccountNumber">
+        @for (account of accounts(); track account.id) {
+          <mat-option [value]="account.accountNumber">
+            {{ account.accountNumber }} · {{ account.balance }} {{ account.currency }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (invalid('fromAccountNumber'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Compte destinataire</mat-label>
+      <input matInput formControlName="toAccountNumber" autocomplete="off" placeholder="NB suivi de 12 chiffres" />
+      @if (invalid('toAccountNumber'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Montant (MAD)</mat-label>
+      <input matInput formControlName="amount" inputmode="decimal" />
+      @if (invalid('amount'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Libellé</mat-label>
+      <input matInput formControlName="label" maxlength="100" />
+      @if (invalid('label'); as message) { <mat-error>{{ message }}</mat-error> }
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Envoi…' : 'Continuer' }}
+    </button>
+  </form>
+}

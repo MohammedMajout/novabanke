@@ -1,0 +1,53 @@
+@if (loading()) {
+  <div class="loading-block"><mat-spinner diameter="36" /></div>
+} @else if (account(); as current) {
+  <nb-page-header [eyebrow]="typeLabel[current.type]" [title]="current.accountNumber">
+    <nb-status-chip
+      [label]="statusLabel[current.status]"
+      [tone]="current.status === 'ACTIVE' ? 'ok' : current.status === 'BLOCKED' ? 'wait' : 'neutral'"
+    />
+  </nb-page-header>
+
+  <section class="facts">
+    <div class="fact"><span>Solde</span><nb-money [value]="current.balance" [currency]="current.currency" /></div>
+    <div class="fact"><span>Disponible</span>{{ current.availableBalance | number: '1.2-2' }} {{ current.currency }}</div>
+  </section>
+
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+
+  @if (current.status === 'ACTIVE') {
+    <form class="panel stack" [formGroup]="form">
+      <h2>Dépôt ou retrait</h2>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Montant</mat-label>
+        <input matInput formControlName="amount" inputmode="decimal" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Libellé</mat-label>
+        <input matInput formControlName="label" maxlength="200" />
+        @if (invalid(); as message) { <mat-error>{{ message }}</mat-error> }
+      </mat-form-field>
+      <div class="actions">
+        <button mat-flat-button color="primary" type="button" (click)="operate('deposit')">Déposer</button>
+        <button mat-stroked-button type="button" (click)="operate('withdraw')">Retirer</button>
+      </div>
+    </form>
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="block()">Bloquer</button>
+      @if (current.balance === 0) {
+        <button mat-stroked-button color="warn" type="button" (click)="close()">Clôturer</button>
+      }
+    </div>
+  } @else if (current.status === 'BLOCKED') {
+    <div class="actions">
+      <button mat-flat-button color="primary" type="button" (click)="unblock()">Débloquer</button>
+    </div>
+  }
+
+  <h2 style="margin: 28px 0 12px">Mouvements</h2>
+  <nb-movements-table [accountId]="current.id" />
+} @else if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}

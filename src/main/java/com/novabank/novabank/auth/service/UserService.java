@@ -9,6 +9,7 @@ import com.novabank.novabank.auth.entity.Role;
 import com.novabank.novabank.auth.entity.RoleName;
 import com.novabank.novabank.auth.repository.AppUserRepository;
 import com.novabank.novabank.auth.repository.RoleRepository;
+import com.novabank.novabank.shared.audit.Audited;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,11 +33,13 @@ public class UserService {
     }
 
     @Transactional
+    @Audited(action = "USER_REGISTER", target = "#request.username()")
     public UserResponse register(RegisterRequest request) {
         return create(request.username(), request.email(), request.password(), RoleName.CLIENT);
     }
 
     @Transactional
+    @Audited(action = "USER_CREATE", target = "#request.username()", details = "'role=' + #request.role()")
     public UserResponse create(CreateUserRequest request) {
         return create(request.username(), request.email(), request.password(), request.role());
     }
@@ -74,6 +77,14 @@ public class UserService {
         user.addRole(role);
 
         return UserResponse.from(users.save(user));
+    }
+    @Transactional
+    @Audited(action = "USER_UNLOCK", target = "'user:' + #id")
+    public UserResponse unlock(Long id) {
+        AppUser user = users.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur", String.valueOf(id)));
+        user.unlock();
+        return UserResponse.from(user);
     }
 
 

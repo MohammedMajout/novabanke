@@ -1,4 +1,4 @@
-package shared.config;
+package com.novabank.novabank.shared.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
