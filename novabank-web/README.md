@@ -23,7 +23,7 @@ L’inscription client passe par `POST /api/v1/auth/register`. Après connexion,
 - Espace client : profil et KYC, comptes, mouvements, virements avec clé d’idempotence, relevés
 - Back-office : clients et KYC, opérations de compte, revue des virements, journal d’audit, utilisateurs, paramètres, lancement des relevés
 
-Les écrans cartes, crédit et notifications attendent les modules serveur de priorité 2.
+Le périmètre actuel couvre la relation client, les comptes, les virements, l’audit et les relevés.
 
 ## Vérification
 

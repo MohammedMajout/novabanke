@@ -2,9 +2,9 @@
 
 Banque en ligne pour le Maroc. Un client ouvre sa relation, suit ses comptes et demande un virement. Le personnel valide le dossier, opère les comptes, revoit les virements sensibles et consulte l’audit.
 
-Le serveur décide. L’interface affiche le solde, le statut et le droit renvoyés par l’API.
+Le serveur décide. L’interface affiche uniquement le solde, le statut et le droit renvoyés par l’API.
 
-## Ce que fait l’application
+## Fonctionnalités
 
 - Inscription, connexion, jetons JWT et verrouillage après plusieurs échecs
 - Profil client et dossier KYC, avec ouverture automatique du compte courant après validation
@@ -14,14 +14,23 @@ Le serveur décide. L’interface affiche le solde, le statut et le droit renvoy
 - Paramètres métier modifiables
 - Relevés mensuels générés par lot
 
-Cinq rôles se partagent l’application : client, conseiller, analyste risque, auditeur et administrateur. Chacun ne voit que ses écrans, et le serveur refuse toute action hors de son privilège.
+## Rôles
+
+| Rôle | Périmètre |
+|---|---|
+| Client | Son profil, ses comptes, ses virements et ses relevés |
+| Conseiller | Dossiers clients, validation KYC, dépôt, retrait, blocage et clôture |
+| Analyste risque | Consultation des virements, approbation ou refus des dossiers en revue |
+| Auditeur | Journal d’audit et liste des virements, sans décision |
+| Administrateur | Utilisateurs, paramètres et relevés. Consultation des clients, de l’audit et des virements |
+
+L’administrateur ne valide pas le KYC, n’approuve pas un virement et n’opère pas un compte. Chaque rôle ne voit que ses écrans, et le serveur refuse toute action hors de son privilège.
 
 ## Architecture
 
 ```text
-Navigateur Angular  →  API Spring Boot /api/v1  →  Base de données
-     port 4200              port 8080              Oracle en local
-                                                   PostgreSQL sur Render
+Navigateur Angular  →  API Spring Boot /api/v1  →  Oracle 21c
+     port 4200              port 8080                 XEPDB1
 ```
 
 L’API est organisée par domaine : `auth`, `customer`, `account`, `transfer`, `audit`, `statement` et `parametre`. Les modules se parlent par des interfaces communes, sans se passer leurs entités.
@@ -55,7 +64,9 @@ npm start
 
 Ouvrir [http://localhost:4200](http://localhost:4200).
 
-Au premier démarrage, l’API crée l’administrateur `admin`. En développement, le mot de passe vient de `ADMIN_PASSWORD` dans `application.properties`. Un client se crée depuis la page d’inscription. Tant que le conseiller n’a pas validé le KYC, aucun compte n’est ouvert.
+Au premier démarrage, l’API crée l’administrateur `admin`. En développement local, le mot de passe par défaut est `Admin12345`. Un client se crée depuis la page d’inscription. Tant que le conseiller n’a pas validé le KYC, aucun compte n’est ouvert.
+
+La documentation interactive de l’API est disponible sur [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 
 ## Parcours d’un virement
 
@@ -64,17 +75,15 @@ Au premier démarrage, l’API crée l’administrateur `admin`. En développeme
 3. Le serveur vérifie le propriétaire, la devise, le plafond journalier et le risque.
 4. Un montant élevé, ou plusieurs virements rapprochés, place le dossier en revue. L’argent ne part qu’après l’accord de l’analyste risque.
 
-## Documentation
-
-- [Déploiement Render et Vercel](DEPLOIEMENT.md)
-- [Script de présentation, 10 minutes](SCRIPT_VIDEO_10MIN.md)
-- Présentation des parcours et des privilèges : `livrables/Presentation_flux_et_privileges.pptx`
-
 ## Stack
 
 | Couche | Choix |
 |---|---|
 | API | Java 21, Spring Boot 4.1, Spring Security, JWT |
-| Données | JPA, Flyway, Oracle en local, PostgreSQL en production |
+| Données | JPA, Flyway, Oracle 21c |
 | Interface | Angular 21, Angular Material, locale `fr-MA` |
 | Lots | Spring Batch pour les relevés mensuels |
+
+## Auteur
+
+Mohammed Majout

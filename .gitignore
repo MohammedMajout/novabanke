@@ -39,10 +39,3 @@ novabank-web/node_modules/
 novabank-web/dist/
 novabank-web/.angular/
 novabank-web/coverage/
-
-### Livrables locaux avec données personnelles des captures ###
-livrables/captures/
-livrables/Rapport_conception_NovaBank.docx
-livrables/Rapport_conception_NovaBank.pdf
-livrables/Presentation_NovaBank.pptx
-livrables/generer_livrables.py
